@@ -4,23 +4,38 @@
 # Needs:     python3 -m pip install flask requests pypdf python-docx
 
 import io
+import os
+import re
 import sys
 from flask import Flask, jsonify, render_template_string, request, send_from_directory
 import requests
 
 # ---------- 1. Settings: the lines you change ----------
-key = "***REMOVED***"   # your course API key. Never commit or screenshot this line.
 FILE_NAME = "TEMPLATE_it_support_handbook.pdf"   # terminal only. In the web app, you upload the file.
 QUESTION = "How long can I keep a loaner laptop?"   # terminal only. In the web app, you type it.
 CHUNK_SIZE = 70               # words per chunk. Lab 10: try 40 or 120.
 TOP = 3                       # how many matching chunks are shown on the answer page
+QUERY_STOP_WORDS = {
+    "a", "about", "and", "are", "as", "at", "be", "can", "did", "do", "does",
+    "for", "from", "give", "how", "i", "in", "is", "it", "list", "me", "of",
+    "on", "or", "please", "some", "tell", "the", "to", "what", "when", "where",
+    "which", "who", "why", "with",
+}
+SHORT_TRICK_TERMS = {"pop", "tre", "180", "360", "5-0", "50-50"}
 
 url = "https://apim-azr-ue2-bgpt-prd-ucin.azure-api.net/openai/deployments/gpt-5.4-ptu/chat/completions?api-version=2024-10-21"
 NO_ANSWER = "The file does not answer this question."   # one fixed sentence, so a script can spot it later
 instructions = (
-    "Answer the question in plain sentences, using the files below. You may summarize, explain, and combine parts of them.\n"
-    "Only if nothing in the files is related to the question, reply with exactly this sentence: " + NO_ANSWER
+    "Use a compact shop-note format based on the files below. Start with 'Quick take:' and give the direct answer in one sentence, then add 'From the file:' with one or two sentences grounded in relevant details. Keep it practical and do not invent missing information.\n"
+    "Only if none of the files contains information related to the question, reply with exactly this sentence: " + NO_ANSWER
 )
+
+
+def require_api_key():
+    api_key = os.environ.get("BEARCAT_KEY")
+    if not api_key:
+        raise RuntimeError("BEARCAT_KEY is not set. Configure it in your environment before asking questions.")
+    return api_key
 
 
 # ---------- 2. Read: any file -> text (Week 9) ----------
@@ -59,13 +74,24 @@ def split_into_chunks(text, size=CHUNK_SIZE):
 
 
 def score(chunk_text, question):
-    """How many of the question's words (4+ letters) appear in this chunk?"""
-    chunk_lower = chunk_text.lower()
+    """Count meaningful query terms found in the chunk, including short trick names."""
+    chunk_lower = chunk_text.casefold()
+    chunk_terms = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", chunk_lower))
     points = 0
-    for word in question.lower().split():
-        word = word.strip("?.,!\"'")
-        if len(word) >= 4 and word in chunk_lower:
-            points = points + 1
+    for word in set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", question.casefold())):
+        if word in QUERY_STOP_WORDS or (len(word) < 4 and word not in SHORT_TRICK_TERMS):
+            continue
+        if word in SHORT_TRICK_TERMS:
+            matched = word in chunk_terms
+        else:
+            variants = {word}
+            if word.endswith("s") and len(word) > 4:
+                variants.add(word[:-1])
+            elif len(word) >= 4:
+                variants.add(word + "s")
+            matched = any(variant in chunk_lower for variant in variants)
+        if matched:
+            points += 1
     return points
 
 
@@ -81,6 +107,7 @@ def retrieve(text, question, top=TOP):
 # ---------- 4. Ask: send the WHOLE text of every file and the question to GPT-5.4 (like Week 9) ----------
 def ask_files(file_texts, prompt):
     """file_texts is a list of (file name, text). The model reads all of it, not just the chunks."""
+    api_key = require_api_key()
     context = ""
     for name, text in file_texts:
         context = context + "File: " + name + "\n" + text + "\n\n"
@@ -89,7 +116,7 @@ def ask_files(file_texts, prompt):
         "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": "Files:\n" + context + "Question: " + prompt}],
         "max_completion_tokens": 2000
     }
-    response = requests.post(url, headers={"api-key": key}, json=payload)
+    response = requests.post(url, headers={"api-key": api_key}, json=payload)
     data = response.json() if "json" in response.headers.get("Content-Type", "") else {}   # some errors are not JSON
     if "choices" not in data:
         return "The API said no (status " + str(response.status_code) + "): " + (str(data) if data else response.text[:300])
@@ -112,7 +139,7 @@ def index():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok", "message": "Week 10 app is running."})
+    return jsonify({"status": "ok", "message": "Grind Guide is running."})
 
 
 @app.route("/ask", methods=["POST"])
@@ -122,6 +149,11 @@ def ask():
     if prompt == "" or uploads == []:
         return render_template_string(RESULT_PAGE, files=[], prompt=prompt, chunks=[],
                                       answer="Choose at least one file and type a question first.")
+    try:
+        require_api_key()
+    except RuntimeError as error:
+        return render_template_string(RESULT_PAGE, files=[], prompt=prompt, chunks=[],
+                                      answer=str(error)), 503
     found, file_texts = [], []
     for upload in uploads:                                    # every file: read it, then retrieve from it
         file_text = read_any(upload.filename, upload.read())  # 2. bytes -> text
@@ -149,8 +181,10 @@ def run_in_terminal():
     with open("chunks.txt", "w", encoding="utf-8") as file:              # save the matching chunks, so you can check the answer
         for chunk in chunks:
             file.write(chunk["id"] + ": " + chunk["text"] + "\n")
-    if key == "PASTE-YOUR-KEY-HERE":
-        print("No key yet: chunks.txt is saved, but nothing was sent. Put your key on line 12 to get an answer.")
+    try:
+        require_api_key()
+    except RuntimeError as error:
+        print(str(error) + " chunks.txt is saved, but no request was sent.")
         return
     answer = ask_files([(FILE_NAME, text)], QUESTION)                    # 4. the model reads the whole file
     print("Answer:", answer)
@@ -161,22 +195,27 @@ def run_in_terminal():
 
 # ---------- 7. The page: how it looks (STYLE) and what it shows (two pages) ----------
 # Live coding happens here: change STYLE or a page, save, and refresh the browser.
-# Asking BearcatGPT for help? Copy only this part, never the whole file: your key is on line 12.
+# Never paste credentials into source code or share them with the chatbot.
 
 STYLE = """
-/* Make it yours: change these values first. */
+
 :root {
   --brand: #3D8A60;      /* your project's color: header, button, score labels */
-  --page: #838A85;       /* the page background */
-  --text: #000000;       /* normal text */
-  --muted: #0F0F0F;      /* small, less important text */
+  --page: #1A1B19;       /* near-black concrete page background */
+  --text: #F2F1EB;       /* text over the dark page */
+  --muted: #D2D1C9;      /* small text over the dark page */
 }
 
 /* Step 1. One readable column in the middle of the page */
 body {
   font-family: Arial, sans-serif;
   color: var(--text);
-  background: var(--page);
+  background-color: var(--page);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.06) 0 1px, transparent 1.7px),
+    radial-gradient(circle at 70% 65%, rgba(0, 0, 0, 0.2) 0 1px, transparent 1.8px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 4px);
+  background-size: 17px 19px, 23px 27px, auto;
   max-width: 760px;
   margin: 0 auto;
   padding: 0 16px 40px;
@@ -185,22 +224,56 @@ body {
 
 /* Step 2. A header bar: the biggest thing on the page says what the app is */
 .header {
-  background: var(--brand) url("/Skating.png") center / cover no-repeat;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--brand);
   color: white;
   padding: 20px 24px;
-  border-radius: 0 0 12px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-top: 0;
+  border-radius: 0 0 5px 12px;
   margin-bottom: 24px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.16);
 }
-.header h1 { margin: 0 0 4px; }
+.header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 72% 68%, rgba(0, 0, 0, 0.34) 0 1px, transparent 2px),
+    repeating-linear-gradient(166deg, transparent 0 18px, rgba(0, 0, 0, 0.7) 19px, transparent 20px 37px);
+  background-size: 13px 15px, 19px 17px, auto;
+}
+.brand-lockup { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: white;
+  padding: 3px;
+  border: 2px dashed rgba(0, 0, 0, 0.45);
+  border-radius: 3px 8px 4px 7px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.22);
+  transform: rotate(-3deg);
+}
+.header h1 { margin: 0 0 4px; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28); }
 .header p { margin: 0; }
 
 /* Step 3. Cards: a white box groups things that belong together */
 .card {
   background: white;
-  border-radius: 12px;
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 4px 12px 5px 10px;
   padding: 20px 24px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.025);
 }
 label { display: block; font-weight: bold; margin: 12px 0 6px; }
 input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
@@ -210,23 +283,26 @@ button, .button {
   background: var(--brand);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 3px 8px 4px 7px;
   padding: 10px 20px;
   font: inherit;
   font-weight: bold;
   text-decoration: none;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
 }
 .answer { font-size: 18px; white-space: pre-wrap; border-left: 6px solid var(--brand); }
 
 /* Step 4. One card per chunk, with a small score label */
 .chunk {
   background: white;
+  color: #000000;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   padding: 12px 16px;
   margin-bottom: 12px;
 }
-.chunk p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.chunk p { margin: 8px 0 0; color: #0F0F0F; font-size: 14px; }
+.chunk .note { color: #0F0F0F; }
 .score { background: var(--brand); color: white; border-radius: 10px; padding: 2px 8px; font-size: 12px; }
 
 /* Small notes */
@@ -238,22 +314,27 @@ INDEX_PAGE = """<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Chat With Your File</title>
+    <title>Grind Guide | File Q&amp;A</title>
     <style>""" + STYLE + """</style>
   </head>
   <body>
     <header class="header">
-      <h1>Chat With Your File</h1>
-      <p>Upload a file, ask one question, and check the answer against its chunks.</p>
+      <div class="brand-lockup">
+        <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
+        <div>
+          <h1>Grind Guide</h1>
+          <p>Learn the art of skateboarding through this guide. Learn about techniques, tricks, and your gear.</p>
+        </div>
+      </div>
     </header>
     <form class="card" action="/ask" method="post" enctype="multipart/form-data">
       <label for="file">Your files: one or more (.txt, .csv, .md, .pdf, .docx)</label>
       <input type="file" id="file" name="file" accept=".txt,.csv,.md,.pdf,.docx" multiple>
       <label for="prompt">Your question</label>
-      <textarea id="prompt" name="prompt" rows="3">How long can I keep a loaner laptop?</textarea>
-      <button type="submit">Click here to learn the answer!</button>
+      <textarea id="prompt" name="prompt" rows="3">What is an ollie?</textarea>
+      <button type="submit">Find the useful bits</button>
     </form>
-    <p class="note">Use fictional or public files only. The model reads all your files; the three chunks that best match your question are shown under the answer.</p>
+    <p class="note">Built for skaters and anyone curious. The three closest chunks appear beneath each answer so you can check the source.</p>
   </body>
 </html>"""
 
@@ -262,16 +343,21 @@ RESULT_PAGE = """<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Answer</title>
+    <title>Grind Guide | Answer</title>
     <style>""" + STYLE + """</style>
   </head>
   <body>
     <header class="header">
-      <h1>Answer</h1>
-      <p><strong>Files:</strong> {{ files|join(", ") }} &middot; <strong>Question:</strong> {{ prompt }}</p>
+      <div class="brand-lockup">
+        <img class="brand-mark" src="/Skating.png" alt="Skateboard-themed Grind Guide mark">
+        <div>
+          <h1>Grind Guide</h1>
+          <p><strong>Files:</strong> {{ files|join(", ") }} &middot; <strong>Question:</strong> {{ prompt }}</p>
+        </div>
+      </div>
     </header>
     <div class="card answer">{{ answer }}</div>
-    <h2>Chunks that match your question</h2>
+    <h2>Best-matching scraps</h2>
     {% if total %}<p class="note">{{ words }} words &rarr; {{ total }} chunks. The model read all of them; the {{ chunks|length }} that match best are below.</p>{% endif %}
     {% for chunk in chunks %}
       <div class="chunk">
@@ -306,10 +392,10 @@ if __name__ == "__main__":
 #
 # Stuck?
 #   No module named 'pypdf'      -> python3 -m pip install flask requests pypdf python-docx
-#   The API said no (status 401) -> the key on line 12 is wrong or old
+#   The API said no (status 401) -> BEARCAT_KEY may be invalid or expired
 #   The API said no (status 413, 500, or 504) -> your files are too long for one question: try one shorter file
 #   Address already in use       -> another app (Week 9?) is still running: press Control+C in its terminal
 #   Page looks the same after a change -> save app.py; Flask restarts by itself; then Cmd+Shift+R (Windows: Ctrl+F5)
 #   FileNotFoundError            -> terminal only: put app.py and your file in the same folder, and open that folder
 #   Windows: use py instead of python3.
-# Before you submit, put PASTE-YOUR-KEY-HERE back on line 12.
+# Set BEARCAT_KEY in your environment before asking questions.
