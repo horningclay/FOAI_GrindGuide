@@ -332,19 +332,40 @@ button, .button {
 }
 .loading-card h2 { margin: 0 0 8px; }
 .loading-card p { margin: 0; }
-.loading-spinner {
+.loading-logo {
+  position: relative;
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 112px;
+  height: 152px;
   margin: 0 auto 18px;
-  border: 5px solid #d5d8d5;
-  border-top-color: var(--brand);
-  border-radius: 50%;
-  animation: grind-spin 0.9s linear infinite;
+  animation: loading-logo-nudge 1.8s ease-in-out 1.35s infinite;
 }
-@keyframes grind-spin { to { transform: rotate(360deg); } }
+.loading-logo-base, .loading-logo-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.loading-logo-base {
+  filter: grayscale(1);
+  opacity: 0.24;
+}
+.loading-logo-fill {
+  clip-path: inset(100% 0 0 0);
+  animation: loading-logo-fill 1.35s cubic-bezier(0.22, 0.7, 0.25, 1) forwards;
+}
+@keyframes loading-logo-fill { to { clip-path: inset(0); } }
+@keyframes loading-logo-nudge {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-2px) rotate(-1.5deg); }
+  70% { transform: translateY(1px) rotate(1deg); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .loading-spinner { animation: none; }
+  .loading-logo, .loading-logo-fill {
+    animation: none;
+  }
+  .loading-logo-fill { clip-path: inset(0); }
 }
 .answer { font-size: 18px; white-space: pre-wrap; border-left: 6px solid var(--brand); }
 
@@ -364,6 +385,60 @@ button, .button {
 /* Small notes */
 .note { color: var(--muted); font-size: 14px; }
 """
+
+BUTTON_SOUND_SCRIPT = """<script>
+  let buttonAudioContext;
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']")) return;
+
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+      console.warn("Button click sound is unavailable because Web Audio is unsupported.");
+      return;
+    }
+
+    try {
+      buttonAudioContext = buttonAudioContext || new AudioContextConstructor();
+    } catch (error) {
+      console.error("Could not initialize the button click sound.", error);
+      return;
+    }
+
+    const playSound = () => {
+      const now = buttonAudioContext.currentTime;
+      const duration = 0.045;
+      const sampleCount = Math.floor(buttonAudioContext.sampleRate * duration);
+      const buffer = buttonAudioContext.createBuffer(1, sampleCount, buttonAudioContext.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let index = 0; index < sampleCount; index += 1) {
+        samples[index] = (Math.random() * 2 - 1) * (1 - index / sampleCount);
+      }
+
+      const source = buttonAudioContext.createBufferSource();
+      const filter = buttonAudioContext.createBiquadFilter();
+      const volume = buttonAudioContext.createGain();
+      source.buffer = buffer;
+      filter.type = "lowpass";
+      filter.frequency.value = 1800;
+      volume.gain.setValueAtTime(0.055, now);
+      volume.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      source.connect(filter);
+      filter.connect(volume);
+      volume.connect(buttonAudioContext.destination);
+      source.start(now);
+      source.stop(now + duration);
+    };
+
+    if (buttonAudioContext.state === "suspended") {
+      buttonAudioContext.resume().then(playSound).catch((error) => {
+        console.error("Could not start the button click sound.", error);
+      });
+    } else {
+      playSound();
+    }
+  });
+</script>"""
 
 # The form. The <style> line puts STYLE into the page.
 INDEX_PAGE = """<!doctype html>
@@ -395,7 +470,10 @@ INDEX_PAGE = """<!doctype html>
     </form>
     <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden>
       <div class="loading-card">
-        <span class="loading-spinner" aria-hidden="true"></span>
+        <div class="loading-logo" aria-hidden="true">
+          <img class="loading-logo-base" src="/Skating.png" alt="">
+          <img class="loading-logo-fill" src="/Skating.png" alt="">
+        </div>
         <h2>Searching your files...</h2>
         <p>Grind Guide is finding useful passages and building your answer. Keep this page open.</p>
       </div>
@@ -415,6 +493,7 @@ INDEX_PAGE = """<!doctype html>
       });
     </script>
     <p class="note">Built for skaters and anyone curious. The three closest chunks appear beneath each answer so you can check the source.</p>
+    """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
 
@@ -434,21 +513,22 @@ ABOUT_PAGE = """<!doctype html>
         <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
         <div>
           <h1>About Grind Guide</h1>
-          <p>Useful answers, straight from your skate docs.</p>
+          <p>Useful answers straight from your docs.</p>
         </div>
       </div>
     </header>
     <main>
       <section class="card">
         <h2>What it does</h2>
-        <p>Grind Guide helps skaters and curious riders find answers in their own documents. Upload one or more files, ask a question, and get a concise response with matching passages to check.</p>
+        <p>Grind Guide helps skaters or curious individuals find answers in their own documents. Upload one or more files, ask a question, and get a concise response with matching passages to check.</p>
         <h2>How it works</h2>
         <p>The app extracts text from your uploaded files, finds relevant chunks, and sends the full text with your question to the configured AI service. Supported formats are .txt, .csv, .md, .pdf, and .docx.</p>
         <h2>Keep it safe</h2>
-        <p>AI answers can be incomplete or mistaken, so check the source passages. File contents are sent to the configured AI service for processing; upload only public or fictional material, not private or confidential documents.</p>
+        <p>AI answers can be incomplete or mistaken, so check the source passages. File contents are sent to the configured AI service for processing; upload only public or fictional material.</p>
       </section>
     </main>
     <a class="button" href="/">Back to Grind Guide</a>
+    """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
 
@@ -480,6 +560,7 @@ RESULT_PAGE = """<!doctype html>
       </div>
     {% endfor %}
     <a class="button" href="/">Ask another question</a>
+    """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
 
