@@ -431,28 +431,162 @@ INDEX_PAGE = """<!doctype html>
   <head>
     <meta charset="utf-8">
     <title>Grind Guide | Skateboarding Q&amp;A</title>
-    <style>""" + STYLE + """</style>
+    <style>""" + STYLE + """
+      body.landing-page {
+        max-width: 1120px;
+        padding: 0 clamp(16px, 3vw, 32px) 48px;
+      }
+      .landing-masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 18px 4px 28px;
+      }
+      .landing-wordmark {
+        color: var(--text);
+        font-size: 1.15rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      .landing-wordmark span { color: #83c69c; }
+      .landing-hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(290px, 0.9fr);
+        align-items: center;
+        gap: clamp(28px, 5vw, 72px);
+        min-height: 570px;
+        box-sizing: border-box;
+        overflow: hidden;
+        padding: clamp(28px, 6vw, 76px);
+        background:
+          radial-gradient(circle at 84% 20%, rgba(61, 138, 96, 0.2), transparent 32%),
+          repeating-linear-gradient(165deg, transparent 0 24px, rgba(255, 255, 255, 0.025) 25px, transparent 26px 48px),
+          rgba(10, 11, 10, 0.72);
+        border: 1px solid rgba(242, 241, 235, 0.2);
+        border-radius: 7px 26px 9px 20px;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      }
+      .landing-copy { position: relative; z-index: 1; }
+      .landing-kicker {
+        margin: 0 0 16px;
+        color: #83c69c;
+        font-size: 0.85rem;
+        font-weight: 900;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .landing-title {
+        margin: 0 0 20px;
+        color: var(--text);
+        font-size: clamp(3.8rem, 8vw, 6.7rem);
+        line-height: 0.86;
+        letter-spacing: -0.07em;
+        text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+      .landing-copy > p:not(.landing-kicker, .landing-note) {
+        max-width: 34rem;
+        margin: 0;
+        color: #e4e3dc;
+        font-size: clamp(1.05rem, 2vw, 1.3rem);
+      }
+      .landing-cta { margin-top: 24px; padding: 14px 22px; font-size: 1.05rem; }
+      .landing-note { margin: 18px 0 0; color: var(--muted); font-size: 0.9rem; }
+      .landing-emblem { position: relative; z-index: 1; }
+      .landing-logo-frame {
+        position: relative;
+        display: flex;
+        width: min(100%, 350px);
+        aspect-ratio: 0.78;
+        box-sizing: border-box;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 auto;
+        padding: 30px 28px 24px;
+        overflow: visible;
+        color: #171916;
+        background: #f2f1eb;
+        border: 4px solid #111310;
+        border-radius: 7px 28px 10px 20px;
+        outline: 2px dashed var(--brand);
+        outline-offset: -14px;
+        box-shadow: 10px 12px 0 rgba(0, 0, 0, 0.42), inset 0 0 0 2px rgba(0, 0, 0, 0.12);
+        transform: rotate(2deg);
+      }
+      .landing-logo-frame::before {
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(23, 25, 22, 0.22);
+        border-radius: 4px 20px 6px 14px;
+        content: "";
+        pointer-events: none;
+      }
+      .landing-logo-frame::after {
+        position: absolute;
+        top: -12px;
+        left: 22%;
+        width: 92px;
+        height: 23px;
+        background: rgba(61, 138, 96, 0.82);
+        border: 1px solid rgba(20, 45, 30, 0.5);
+        content: "";
+        transform: rotate(-5deg);
+      }
+      .landing-logo-label {
+        z-index: 1;
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        text-align: center;
+      }
+      .landing-logo-frame img {
+        display: block;
+        width: 82%;
+        height: 72%;
+        object-fit: contain;
+        filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.13));
+      }
+      @media (max-width: 720px) {
+        .landing-masthead { margin-top: 12px; }
+        .landing-hero {
+          grid-template-columns: 1fr;
+          gap: 34px;
+          min-height: 0;
+          padding: 36px 22px;
+          text-align: center;
+        }
+        .landing-emblem { grid-row: 1; }
+        .landing-logo-frame { width: min(74vw, 290px); }
+        .landing-copy > p:not(.landing-kicker, .landing-note) { margin: 0 auto; }
+        .landing-title { font-size: clamp(3.6rem, 16vw, 5.2rem); }
+      }
+    </style>
   </head>
-  <body>
-    <header class="header">
-      <nav class="header-nav" aria-label="Page navigation">
+  <body class="landing-page">
+    <header class="landing-masthead">
+      <a class="landing-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+      <nav aria-label="Page navigation">
         <a class="header-link" href="/about">About</a>
       </nav>
-      <div class="brand-lockup">
-        <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
-        <div>
-          <h1>Grind Guide</h1>
-          <p>Find practical answers in your own skate docs.</p>
+    </header>
+    <main class="landing-hero">
+      <section class="landing-copy">
+        <p class="landing-kicker">Skate docs. Straight answers.</p>
+        <h1 class="landing-title">Grind<br>Guide</h1>
+        <p>Input manuals, glossaries, or any other file. Get practical answers found in your own files, with passages you can check.</p>
+        <a class="button landing-cta" href="/upload">Upload files and ask a question</a>
+        <p class="landing-note">For gear questions, trick tips, maintenance guides, and everything in between.</p>
+      </section>
+      <div class="landing-emblem">
+        <div class="landing-logo-frame">
+          <span class="landing-logo-label">GRIND GUIDE / FIELD NOTES</span>
+          <img src="/Skating.png" alt="Skateboarder silhouette">
+          <span class="landing-logo-label">SKATE FAST &middot; LEARN FASTER</span>
         </div>
       </div>
-    </header>
-    <main>
-      <section class="card">
-        <h2>Bring your files. Find the useful bits.</h2>
-        <p>Grind Guide searches your skateboarding guides, glossaries, and notes to answer your questions with relevant passages you can check.</p>
-        <a class="button" href="/upload">Upload files and ask a question</a>
-        <p class="note">For skate docs, gear questions, tricks, and everything in between.</p>
-      </section>
     </main>
     """ + BUTTON_SOUND_SCRIPT + """
   </body>
