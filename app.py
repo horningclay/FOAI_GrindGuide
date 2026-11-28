@@ -132,6 +132,11 @@ def skating_button_image():
   return send_from_directory(app.root_path, "Skating.png")
 
 
+@app.route("/about")
+def about():
+    return render_template_string(ABOUT_PAGE)
+
+
 @app.route("/")
 def index():
     return render_template_string(INDEX_PAGE)                # the form: Part 7
@@ -249,6 +254,20 @@ body {
     repeating-linear-gradient(166deg, transparent 0 18px, rgba(0, 0, 0, 0.7) 19px, transparent 20px 37px);
   background-size: 13px 15px, 19px 17px, auto;
 }
+.header-nav { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.header-link {
+  display: inline-block;
+  padding: 5px 12px;
+  color: white;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 3px 8px 4px 7px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+  font-weight: bold;
+  text-decoration: none;
+}
+.header-link:hover { background: rgba(0, 0, 0, 0.4); }
+.header-link:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .brand-lockup { display: flex; align-items: center; gap: 14px; }
 .brand-mark {
   width: 52px;
@@ -319,6 +338,9 @@ INDEX_PAGE = """<!doctype html>
   </head>
   <body>
     <header class="header">
+      <nav class="header-nav" aria-label="Page navigation">
+        <a class="header-link" href="/about">About</a>
+      </nav>
       <div class="brand-lockup">
         <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
         <div>
@@ -335,6 +357,40 @@ INDEX_PAGE = """<!doctype html>
       <button type="submit">Find the useful bits</button>
     </form>
     <p class="note">Built for skaters and anyone curious. The three closest chunks appear beneath each answer so you can check the source.</p>
+  </body>
+</html>"""
+
+ABOUT_PAGE = """<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>About Grind Guide</title>
+    <style>""" + STYLE + """</style>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="header-nav" aria-label="Page navigation">
+        <a class="header-link" href="/">Home</a>
+      </nav>
+      <div class="brand-lockup">
+        <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
+        <div>
+          <h1>About Grind Guide</h1>
+          <p>Useful answers, straight from your skate docs.</p>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="card">
+        <h2>What it does</h2>
+        <p>Grind Guide helps skaters and curious riders find answers in their own documents. Upload one or more files, ask a question, and get a concise response with matching passages to check.</p>
+        <h2>How it works</h2>
+        <p>The app extracts text from your uploaded files, finds relevant chunks, and sends the full text with your question to the configured AI service. Supported formats are .txt, .csv, .md, .pdf, and .docx.</p>
+        <h2>Keep it safe</h2>
+        <p>AI answers can be incomplete or mistaken, so check the source passages. File contents are sent to the configured AI service for processing; upload only public or fictional material, not private or confidential documents.</p>
+      </section>
+    </main>
+    <a class="button" href="/">Back to Grind Guide</a>
   </body>
 </html>"""
 
