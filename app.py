@@ -574,7 +574,7 @@ INDEX_PAGE = """<!doctype html>
     </header>
     <main class="landing-hero">
       <section class="landing-copy">
-        <p class="landing-kicker">The place for all your skateboarding knowledge.</p>
+        <p class="landing-kicker">The place for all your learning needs.</p>
         <h1 class="landing-title">Grind<br>Guide</h1>
         <p>Input manuals, glossaries, or any other file. Get practical answers found in your own files, with passages you can check.</p>
         <a class="button landing-cta" href="/upload">Upload files and ask a question</a>
@@ -582,7 +582,7 @@ INDEX_PAGE = """<!doctype html>
       </section>
       <div class="landing-emblem">
         <div class="landing-logo-frame">
-          <span class="landing-logo-label">The place for your learning needs.</span>
+          <span class="landing-logo-label"></span>
           <img src="/Skating.png" alt="Skateboarder silhouette">
           <span class="landing-logo-label">SKATE FAST &middot; LEARN FASTER</span>
         </div>
