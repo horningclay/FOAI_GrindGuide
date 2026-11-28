@@ -493,7 +493,16 @@ INDEX_PAGE = """<!doctype html>
         font-size: clamp(1.05rem, 2vw, 1.3rem);
       }
       .landing-cta { margin-top: 24px; padding: 14px 22px; font-size: 1.05rem; }
-      .landing-note { margin: 18px 0 0; color: var(--muted); font-size: 0.9rem; }
+      .landing-footer { margin: 32px 4px 0; }
+      .landing-note {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 12px 14px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.05);
+        border-left: 3px solid var(--brand);
+        font-size: 0.9rem;
+      }
       .landing-emblem { position: relative; z-index: 1; }
       .landing-logo-frame {
         position: relative;
@@ -578,7 +587,6 @@ INDEX_PAGE = """<!doctype html>
         <h1 class="landing-title">Grind<br>Guide</h1>
         <p>Input manuals, glossaries, or any other file. Get practical answers found in your own files, with passages you can check.</p>
         <a class="button landing-cta" href="/upload">Upload files and ask a question</a>
-        <p class="landing-note">For gear questions, trick tips, maintenance guides, and everything in between.</p>
       </section>
       <div class="landing-emblem">
         <div class="landing-logo-frame">
@@ -588,6 +596,9 @@ INDEX_PAGE = """<!doctype html>
         </div>
       </div>
     </main>
+    <footer class="landing-footer">
+      <p class="note landing-note"><strong>Privacy &amp; limits:</strong> Do not upload real names, email addresses, phone numbers, IDs, passwords, or other private information. The text of each uploaded file and your question is sent to GPT-5.4 through BearcatGPT. AI answers can be wrong or incomplete, so check them against the file.</p>
+    </footer>
     """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
