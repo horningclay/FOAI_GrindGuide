@@ -1,0 +1,2 @@
+Created for the Fundamentals of AI Solutions Course. What you see here is the Grind Guide. This is document question answering app where users upload files and ask questions about their contents. It uses AI to answer from the uploaded information and displays matching passages so users can check the source. 
+It’s designed for skaters and curious individuals to quickly find useful information in guides and manuals, but it can also work with other documents.
