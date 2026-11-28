@@ -132,6 +132,16 @@ def skating_button_image():
   return send_from_directory(app.root_path, "Skating.png")
 
 
+@app.route("/skate_pop_1.wav")
+def first_button_sound():
+    return send_from_directory(app.root_path, "skate_pop_1.wav")
+
+
+@app.route("/skate_pop_2.wav")
+def second_button_sound():
+    return send_from_directory(app.root_path, "skate_pop_2.wav")
+
+
 @app.route("/about")
 def about():
     return render_template_string(ABOUT_PAGE)
@@ -387,56 +397,26 @@ button, .button {
 """
 
 BUTTON_SOUND_SCRIPT = """<script>
-  let buttonAudioContext;
+  const buttonSounds = [
+    new Audio("/skate_pop_1.wav"),
+    new Audio("/skate_pop_2.wav")
+  ];
+  let nextButtonSound = 0;
+  buttonSounds.forEach((sound) => {
+    sound.preload = "auto";
+    sound.volume = 0.3;
+  });
+
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element) || !target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']")) return;
 
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) {
-      console.warn("Button click sound is unavailable because Web Audio is unsupported.");
-      return;
-    }
-
-    try {
-      buttonAudioContext = buttonAudioContext || new AudioContextConstructor();
-    } catch (error) {
-      console.error("Could not initialize the button click sound.", error);
-      return;
-    }
-
-    const playSound = () => {
-      const now = buttonAudioContext.currentTime;
-      const duration = 0.045;
-      const sampleCount = Math.floor(buttonAudioContext.sampleRate * duration);
-      const buffer = buttonAudioContext.createBuffer(1, sampleCount, buttonAudioContext.sampleRate);
-      const samples = buffer.getChannelData(0);
-      for (let index = 0; index < sampleCount; index += 1) {
-        samples[index] = (Math.random() * 2 - 1) * (1 - index / sampleCount);
-      }
-
-      const source = buttonAudioContext.createBufferSource();
-      const filter = buttonAudioContext.createBiquadFilter();
-      const volume = buttonAudioContext.createGain();
-      source.buffer = buffer;
-      filter.type = "lowpass";
-      filter.frequency.value = 1800;
-      volume.gain.setValueAtTime(0.055, now);
-      volume.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      source.connect(filter);
-      filter.connect(volume);
-      volume.connect(buttonAudioContext.destination);
-      source.start(now);
-      source.stop(now + duration);
-    };
-
-    if (buttonAudioContext.state === "suspended") {
-      buttonAudioContext.resume().then(playSound).catch((error) => {
-        console.error("Could not start the button click sound.", error);
-      });
-    } else {
-      playSound();
-    }
+    const sound = buttonSounds[nextButtonSound];
+    nextButtonSound = (nextButtonSound + 1) % buttonSounds.length;
+    sound.currentTime = 0;
+    sound.play().catch((error) => {
+      console.error("Could not play the button click sound.", error);
+    });
   });
 </script>"""
 
