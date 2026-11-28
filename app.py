@@ -715,7 +715,7 @@ RESULT_PAGE = """<!doctype html>
       </div>
     </header>
     <div class="card answer">{{ answer }}</div>
-    <h2>Best-matching scraps</h2>
+    <h2>Best-matching buit</h2>
     {% if total %}<p class="note">{{ words }} words &rarr; {{ total }} chunks. The model read all of them; the {{ chunks|length }} that match best are below.</p>{% endif %}
     {% for chunk in chunks %}
       <div class="chunk">
