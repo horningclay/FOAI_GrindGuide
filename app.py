@@ -309,6 +309,43 @@ button, .button {
   text-decoration: none;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
 }
+.loading-overlay[hidden] { display: none; }
+.loading-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(10, 11, 10, 0.88);
+}
+.loading-card {
+  width: min(100%, 380px);
+  box-sizing: border-box;
+  padding: 28px;
+  background: white;
+  color: #000000;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px 12px 5px 10px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+.loading-card h2 { margin: 0 0 8px; }
+.loading-card p { margin: 0; }
+.loading-spinner {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 18px;
+  border: 5px solid #d5d8d5;
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: grind-spin 0.9s linear infinite;
+}
+@keyframes grind-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation: none; }
+}
 .answer { font-size: 18px; white-space: pre-wrap; border-left: 6px solid var(--brand); }
 
 /* Step 4. One card per chunk, with a small score label */
@@ -349,13 +386,34 @@ INDEX_PAGE = """<!doctype html>
         </div>
       </div>
     </header>
-    <form class="card" action="/ask" method="post" enctype="multipart/form-data">
+    <form id="ask-form" class="card" action="/ask" method="post" enctype="multipart/form-data">
       <label for="file">Your files: one or more (.txt, .csv, .md, .pdf, .docx)</label>
       <input type="file" id="file" name="file" accept=".txt,.csv,.md,.pdf,.docx" multiple>
       <label for="prompt">Your question</label>
       <textarea id="prompt" name="prompt" rows="3">What is an ollie?</textarea>
       <button type="submit">Find the useful bits</button>
     </form>
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden>
+      <div class="loading-card">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <h2>Searching your files...</h2>
+        <p>Grind Guide is finding useful passages and building your answer. Keep this page open.</p>
+      </div>
+    </div>
+    <script>
+      const askForm = document.getElementById("ask-form");
+      const loadingOverlay = document.getElementById("loading-overlay");
+      askForm.addEventListener("submit", () => {
+        const prompt = askForm.elements.namedItem("prompt").value.trim();
+        const files = askForm.elements.namedItem("file").files;
+        if (!prompt || files.length === 0) return;
+
+        loadingOverlay.hidden = false;
+        loadingOverlay.focus();
+        askForm.setAttribute("aria-busy", "true");
+        askForm.querySelector('button[type="submit"]').disabled = true;
+      });
+    </script>
     <p class="note">Built for skaters and anyone curious. The three closest chunks appear beneath each answer so you can check the source.</p>
   </body>
 </html>"""
