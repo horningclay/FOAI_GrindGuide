@@ -147,9 +147,14 @@ def about():
     return render_template_string(ABOUT_PAGE)
 
 
+@app.route("/upload")
+def upload():
+    return render_template_string(UPLOAD_PAGE)
+
+
 @app.route("/")
 def index():
-    return render_template_string(INDEX_PAGE)                # the form: Part 7
+    return render_template_string(INDEX_PAGE)
 
 
 @app.route("/health")
@@ -420,17 +425,51 @@ BUTTON_SOUND_SCRIPT = """<script>
   });
 </script>"""
 
-# The form. The <style> line puts STYLE into the page.
+# Landing page. The <style> line puts STYLE into the page.
 INDEX_PAGE = """<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Grind Guide | File Q&amp;A</title>
+    <title>Grind Guide | Skateboarding Q&amp;A</title>
     <style>""" + STYLE + """</style>
   </head>
   <body>
     <header class="header">
       <nav class="header-nav" aria-label="Page navigation">
+        <a class="header-link" href="/about">About</a>
+      </nav>
+      <div class="brand-lockup">
+        <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
+        <div>
+          <h1>Grind Guide</h1>
+          <p>Find practical answers in your own skate docs.</p>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="card">
+        <h2>Bring your files. Find the useful bits.</h2>
+        <p>Grind Guide searches your skateboarding guides, glossaries, and notes to answer your questions with relevant passages you can check.</p>
+        <a class="button" href="/upload">Upload files and ask a question</a>
+        <p class="note">For skate docs, gear questions, tricks, and everything in between.</p>
+      </section>
+    </main>
+    """ + BUTTON_SOUND_SCRIPT + """
+  </body>
+</html>"""
+
+# Upload form and loading experience.
+UPLOAD_PAGE = """<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Grind Guide | Upload &amp; Ask</title>
+    <style>""" + STYLE + """</style>
+  </head>
+  <body>
+    <header class="header">
+      <nav class="header-nav" aria-label="Page navigation">
+        <a class="header-link" href="/">Home</a>
         <a class="header-link" href="/about">About</a>
       </nav>
       <div class="brand-lockup">
@@ -539,7 +578,7 @@ RESULT_PAGE = """<!doctype html>
         <p>{{ chunk.text }}</p>
       </div>
     {% endfor %}
-    <a class="button" href="/">Ask another question</a>
+    <a class="button" href="/upload">Ask another question</a>
     """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
