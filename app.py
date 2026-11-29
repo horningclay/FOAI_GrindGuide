@@ -871,13 +871,13 @@ UPLOAD_PAGE = """<!doctype html>
     <main class="upload-workbench">
       <section class="upload-intro" aria-labelledby="upload-heading">
         <div>
-          <p class="upload-kicker">Main line / Start here</p>
-          <h1 class="upload-title" id="upload-heading">Drop.<br><span>Ask.</span><br>Roll.</h1>
+          <p class="upload-kicker">Upload Page</p>
+          <h1 class="upload-title" id="upload-heading">Drop in.<br><span>Ask.</span><br>Roll.</h1>
         </div>
         <div class="upload-steps" aria-label="How it works">
           <div class="upload-step"><span class="upload-step-number">1</span><span>Load your files</span></div>
-          <div class="upload-step"><span class="upload-step-number">2</span><span>Call your question</span></div>
-          <div class="upload-step"><span class="upload-step-number">3</span><span>Check the spots</span></div>
+          <div class="upload-step"><span class="upload-step-number">2</span><span>Ask your question</span></div>
+          <div class="upload-step"><span class="upload-step-number">3</span><span>Roll away</span></div>
         </div>
       </section>
       <section class="upload-form-panel">
@@ -891,7 +891,7 @@ UPLOAD_PAGE = """<!doctype html>
               <small id="file-drop-detail">or drop one or more onto this board</small>
             </span>
           </label>
-          <label for="prompt">Your question <span>Ask it straight</span></label>
+          <label for="prompt">Your question <span>What are you trying to learn?</span></label>
           <textarea id="prompt" name="prompt" rows="3">What is an ollie?</textarea>
           <button class="upload-submit" type="submit">Find the useful bits</button>
         </form>
@@ -920,7 +920,7 @@ UPLOAD_PAGE = """<!doctype html>
         const files = fileInput.files;
         if (!files.length) {
           fileDropTitle.textContent = "Choose your files";
-          fileDropDetail.textContent = "or drop one or more onto this board";
+          fileDropDetail.textContent = "supported files found in top right";
         } else if (files.length === 1) {
           fileDropTitle.textContent = files[0].name;
           fileDropDetail.textContent = "1 file loaded";
