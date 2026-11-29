@@ -142,6 +142,11 @@ def second_button_sound():
     return send_from_directory(app.root_path, "skate_pop_2.wav")
 
 
+@app.route("/skate_wheel_tick.wav")
+def subtle_wheel_tick_sound():
+    return send_from_directory(app.root_path, "skate_wheel_tick.wav")
+
+
 @app.route("/about")
 def about():
     return render_template_string(ABOUT_PAGE)
@@ -402,22 +407,36 @@ button, .button {
 """
 
 BUTTON_SOUND_SCRIPT = """<script>
-  const buttonSounds = [
+  const actionSounds = [
     new Audio("/skate_pop_1.wav"),
     new Audio("/skate_pop_2.wav")
   ];
-  let nextButtonSound = 0;
-  buttonSounds.forEach((sound) => {
+  const subtleSound = new Audio("/skate_wheel_tick.wav");
+  let nextActionSound = 0;
+
+  actionSounds.forEach((sound) => {
     sound.preload = "auto";
     sound.volume = 0.3;
   });
+  subtleSound.preload = "auto";
+  subtleSound.volume = 0.16;
 
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element) || !target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']")) return;
 
-    const sound = buttonSounds[nextButtonSound];
-    nextButtonSound = (nextButtonSound + 1) % buttonSounds.length;
+    const control = target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']");
+    const isMainAction = control.matches(".landing-cta, .about-actions .button, .upload-submit, .results-actions .button");
+    let sound = subtleSound;
+
+    if (isMainAction) {
+      sound = actionSounds[nextActionSound];
+      nextActionSound = (nextActionSound + 1) % actionSounds.length;
+      sound.volume = 0.3;
+    } else {
+      sound.volume = 0.16;
+    }
+
     sound.currentTime = 0;
     sound.play().catch((error) => {
       console.error("Could not play the button click sound.", error);
@@ -425,7 +444,7 @@ BUTTON_SOUND_SCRIPT = """<script>
   });
 </script>"""
 
-# Landing page. The <style> line puts STYLE into the page.
+# Landing page
 INDEX_PAGE = """<!doctype html>
 <html lang="en">
   <head>
@@ -1357,7 +1376,7 @@ RESULT_PAGE = """<!doctype html>
     <header class="results-masthead">
       <a class="results-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
       <nav class="results-nav" aria-label="Page navigation">
-        <a class="header-link" href="/upload">New search</a>
+        <a class="header-link" href="/">Home</a>
         <a class="header-link" href="/about">About</a>
       </nav>
     </header>
@@ -1365,7 +1384,7 @@ RESULT_PAGE = """<!doctype html>
       <section class="results-workbench" aria-label="Answer results">
         <aside class="results-sidebar">
           <div>
-            <p class="results-kicker">Session report / Complete</p>
+            <p class="results-kicker">Session Report</p>
             <h1 class="results-title">Land<br>the answer.</h1>
           </div>
           <div class="results-meta">
@@ -1405,7 +1424,6 @@ RESULT_PAGE = """<!doctype html>
 
       <div class="results-actions">
         <a class="button" href="/upload">Ask another question</a>
-        <a class="button" href="/">Back to the park</a>
       </div>
     </main>
     """ + BUTTON_SOUND_SCRIPT + """
