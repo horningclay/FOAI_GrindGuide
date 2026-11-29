@@ -872,12 +872,12 @@ UPLOAD_PAGE = """<!doctype html>
       <section class="upload-intro" aria-labelledby="upload-heading">
         <div>
           <p class="upload-kicker">Upload Page</p>
-          <h1 class="upload-title" id="upload-heading">Drop in.<br><span>Ask.</span><br>Roll.</h1>
+          <h1 class="upload-title" id="upload-heading">Drop in.<br><span>Ask your questions.</span><br></h1>
         </div>
         <div class="upload-steps" aria-label="How it works">
           <div class="upload-step"><span class="upload-step-number">1</span><span>Load your files</span></div>
           <div class="upload-step"><span class="upload-step-number">2</span><span>Ask your question</span></div>
-          <div class="upload-step"><span class="upload-step-number">3</span><span>Roll away</span></div>
+          <div class="upload-step"><span class="upload-step-number">3</span><span>Roll away, informed</span></div>
         </div>
       </section>
       <section class="upload-form-panel">
@@ -888,7 +888,7 @@ UPLOAD_PAGE = """<!doctype html>
             <span>
               <span class="file-drop-mark" aria-hidden="true">+</span>
               <strong id="file-drop-title">Choose your files</strong>
-              <small id="file-drop-detail">or drop one or more onto this board</small>
+              <small id="file-drop-detail">supported files found in top right of this box.</small>
             </span>
           </label>
           <label for="prompt">Your question <span>What are you trying to learn?</span></label>
@@ -1137,28 +1137,277 @@ RESULT_PAGE = """<!doctype html>
   <head>
     <meta charset="utf-8">
     <title>Grind Guide | Answer</title>
-    <style>""" + STYLE + """</style>
+    <style>""" + STYLE + """
+      body.results-page {
+        max-width: 1120px;
+        padding: 0 clamp(16px, 3vw, 32px) 48px;
+      }
+      .results-masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 18px 4px 28px;
+      }
+      .results-wordmark {
+        color: var(--text);
+        font-size: 1.15rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      .results-wordmark span { color: #83c69c; }
+      .results-nav { display: flex; gap: 8px; }
+      .results-workbench {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(250px, 0.72fr) minmax(420px, 1.28fr);
+        box-sizing: border-box;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 80% 14%, rgba(61, 138, 96, 0.18), transparent 26%),
+          repeating-linear-gradient(165deg, transparent 0 24px, rgba(255, 255, 255, 0.025) 25px, transparent 26px 48px),
+          rgba(10, 11, 10, 0.72);
+        border: 1px solid rgba(242, 241, 235, 0.2);
+        border-radius: 7px 26px 9px 20px;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      }
+      .results-sidebar {
+        display: flex;
+        min-height: 310px;
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: clamp(24px, 4vw, 42px);
+        border-right: 1px solid rgba(242, 241, 235, 0.14);
+      }
+      .results-kicker {
+        margin: 0 0 12px;
+        color: #83c69c;
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .results-title {
+        margin: 0;
+        font-size: clamp(3.2rem, 6vw, 5.4rem);
+        line-height: 0.86;
+        letter-spacing: -0.07em;
+        text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+      .results-meta {
+        display: grid;
+        gap: 12px;
+        margin-top: 32px;
+      }
+      .results-meta-item {
+        padding-left: 10px;
+        border-left: 3px solid var(--brand);
+        color: #d8d7cf;
+        font-size: 0.82rem;
+      }
+      .results-meta-item strong {
+        display: block;
+        margin-bottom: 2px;
+        color: #83c69c;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .answer-panel {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        padding: clamp(24px, 5vw, 54px);
+      }
+      .answer-card {
+        position: relative;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: clamp(24px, 4vw, 38px);
+        color: #171916;
+        background: #f2f1eb;
+        border: 2px solid #111310;
+        border-left: 8px solid var(--brand);
+        border-radius: 5px 22px 8px 16px;
+        box-shadow: 7px 8px 0 rgba(0, 0, 0, 0.38);
+      }
+      .answer-card::before {
+        display: block;
+        margin-bottom: 14px;
+        color: #777c72;
+        content: "GRIND GUIDE / ANSWER";
+        font-size: 0.68rem;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+      }
+      .answer-card.answer {
+        font-size: clamp(1.05rem, 2vw, 1.2rem);
+        line-height: 1.65;
+        white-space: pre-wrap;
+      }
+      .evidence-section {
+        margin-top: 32px;
+      }
+      .evidence-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 16px;
+      }
+      .evidence-heading h2 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .evidence-summary {
+        margin: 0 0 4px;
+        color: var(--muted);
+        text-align: right;
+        font-size: 0.82rem;
+      }
+      .evidence-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .evidence-card {
+        position: relative;
+        min-height: 220px;
+        box-sizing: border-box;
+        padding: 22px;
+        color: #171916;
+        background: #f2f1eb;
+        border: 2px solid #111310;
+        border-radius: 5px 18px 8px 14px;
+        box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.38);
+      }
+      .evidence-card:nth-child(2) { transform: rotate(-1deg); }
+      .evidence-card:nth-child(3) { transform: rotate(1deg); }
+      .evidence-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .evidence-id {
+        font-size: 0.72rem;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+      }
+      .evidence-card .score {
+        flex: 0 0 auto;
+        border: 1px solid #111310;
+        border-radius: 3px 8px 4px 7px;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.18);
+        text-transform: uppercase;
+      }
+      .evidence-file {
+        display: block;
+        overflow: hidden;
+        margin-bottom: 12px;
+        color: #65685f;
+        font-size: 0.74rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .evidence-card p {
+        margin: 0;
+        color: #343632;
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+      .results-actions {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 30px;
+      }
+      .results-actions .button { margin: 0; padding: 14px 22px; }
+      @media (max-width: 820px) {
+        .results-masthead { margin-top: 12px; }
+        .results-workbench { grid-template-columns: 1fr; }
+        .results-sidebar {
+          min-height: 0;
+          border-right: 0;
+          border-bottom: 1px solid rgba(242, 241, 235, 0.14);
+        }
+        .results-title { font-size: clamp(3.4rem, 14vw, 5.2rem); }
+        .evidence-grid { grid-template-columns: 1fr; }
+        .evidence-card { min-height: 0; }
+        .evidence-card:nth-child(2), .evidence-card:nth-child(3) { transform: none; }
+      }
+      @media (max-width: 520px) {
+        .results-nav .header-link:last-child { display: none; }
+        .evidence-heading {
+          align-items: start;
+          flex-direction: column;
+        }
+        .evidence-summary { text-align: left; }
+        .results-actions { align-items: stretch; flex-direction: column; }
+      }
+    </style>
   </head>
-  <body>
-    <header class="header">
-      <div class="brand-lockup">
-        <img class="brand-mark" src="/Skating.png" alt="Skateboard-themed Grind Guide mark">
-        <div>
-          <h1>Grind Guide</h1>
-          <p><strong>Files:</strong> {{ files|join(", ") }} &middot; <strong>Question:</strong> {{ prompt }}</p>
-        </div>
-      </div>
+  <body class="results-page">
+    <header class="results-masthead">
+      <a class="results-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+      <nav class="results-nav" aria-label="Page navigation">
+        <a class="header-link" href="/upload">New search</a>
+        <a class="header-link" href="/about">About</a>
+      </nav>
     </header>
-    <div class="card answer">{{ answer }}</div>
-    <h2>Best-matching buit</h2>
-    {% if total %}<p class="note">{{ words }} words &rarr; {{ total }} chunks. The model read all of them; the {{ chunks|length }} that match best are below.</p>{% endif %}
-    {% for chunk in chunks %}
-      <div class="chunk">
-        <strong>{{ chunk.id }}</strong> <span class="score">score {{ chunk.score }}</span> <span class="note">{{ chunk.file }}</span>
-        <p>{{ chunk.text }}</p>
+    <main>
+      <section class="results-workbench" aria-label="Answer results">
+        <aside class="results-sidebar">
+          <div>
+            <p class="results-kicker">Session report / Complete</p>
+            <h1 class="results-title">Land<br>the answer.</h1>
+          </div>
+          <div class="results-meta">
+            <div class="results-meta-item">
+              <strong>Files</strong>
+              {{ files|join(", ") if files else "No files selected" }}
+            </div>
+            <div class="results-meta-item">
+              <strong>Question</strong>
+              {{ prompt if prompt else "No question provided" }}
+            </div>
+          </div>
+        </aside>
+        <div class="answer-panel">
+          <div class="card answer answer-card">{{ answer }}</div>
+        </div>
+      </section>
+
+      <section class="evidence-section" aria-labelledby="evidence-heading">
+        <div class="evidence-heading">
+          <h2 id="evidence-heading">The best spots</h2>
+          {% if total %}<p class="evidence-summary">{{ words }} words &rarr; {{ total }} chunks<br>The model read them all; these {{ chunks|length }} matched best.</p>{% endif %}
+        </div>
+        <div class="evidence-grid">
+          {% for chunk in chunks %}
+            <article class="evidence-card">
+              <div class="evidence-topline">
+                <strong class="evidence-id">{{ chunk.id }}</strong>
+                <span class="score">score {{ chunk.score }}</span>
+              </div>
+              <span class="evidence-file">{{ chunk.file }}</span>
+              <p>{{ chunk.text }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="results-actions">
+        <a class="button" href="/upload">Ask another question</a>
+        <a class="button" href="/">Back to the park</a>
       </div>
-    {% endfor %}
-    <a class="button" href="/upload">Ask another question</a>
+    </main>
     """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
