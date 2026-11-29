@@ -425,34 +425,28 @@ button, .button {
   text-decoration: none;
   text-transform: uppercase;
   isolation: isolate;
+  transform: rotate(-2deg);
 }
 .graffiti-home span { color: #83c69c; }
 .graffiti-home::before {
   position: absolute;
   z-index: -1;
-  inset: 2px -2px 2px -6px;
+  inset: -1px -5px -3px -8px;
   border: 3px solid #83c69c;
-  border-right-width: 1px;
-  border-left-width: 5px;
-  border-radius: 46% 54% 43% 57% / 54% 43% 57% 46%;
-  box-shadow: 3px 3px 0 rgba(61, 138, 96, 0.32);
+  border-right-width: 7px;
+  border-bottom-width: 1px;
+  border-radius: 54% 46% 58% 42% / 43% 61% 39% 57%;
+  box-shadow:
+    -4px 2px 0 rgba(61, 138, 96, 0.16),
+    5px -3px 0 rgba(242, 241, 235, 0.08);
   content: "";
-  transform: rotate(-3deg);
-}
-.graffiti-home::after {
-  position: absolute;
-  z-index: -2;
-  inset: 8px -8px -4px 2px;
-  border: 1px dashed rgba(242, 241, 235, 0.72);
-  border-radius: 58% 42% 54% 46% / 44% 58% 42% 56%;
-  content: "";
-  transform: rotate(4deg);
+  transform: rotate(3deg) skewX(-4deg);
 }
 .graffiti-callout {
   position: absolute;
   z-index: 5;
-  left: -8px;
-  top: -24px;
+  left: -38px;
+  top: 56px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -470,12 +464,11 @@ button, .button {
   display: inline-block;
   font-size: 1.25rem;
   line-height: 0.8;
-  transform: rotate(28deg);
 }
 @media (max-width: 520px) {
   .graffiti-callout {
-    left: 4px;
-    top: -20px;
+    left: -8px;
+    top: 52px;
     max-width: 150px;
     white-space: normal;
   }
@@ -976,10 +969,9 @@ UPLOAD_PAGE = """<!doctype html>
     <header class="upload-masthead">
       <div style="position: relative;">
         <a class="graffiti-home" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-        <span class="graffiti-callout" aria-hidden="true"><span class="graffiti-arrow">↙</span>Click me to go home</span>
+        <span class="graffiti-callout" aria-hidden="true">Click me to go home <span class="graffiti-arrow">↗</span></span>
       </div>
       <nav class="site-nav upload-nav" aria-label="Page navigation">
-        <a class="header-link" href="/upload">Upload</a>
         <a class="header-link" href="/about">About</a>
       </nav>
     </header>
@@ -1214,7 +1206,7 @@ ABOUT_PAGE = """<!doctype html>
     <header class="about-masthead">
       <div style="position: relative;">
         <a class="graffiti-home" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-        <span class="graffiti-callout" aria-hidden="true"><span class="graffiti-arrow">↙</span>Click me to go home</span>
+        <span class="graffiti-callout" aria-hidden="true">Click me to go home <span class="graffiti-arrow">↗</span></span>
       </div>
       <nav class="site-nav about-nav" aria-label="Page navigation">
         <a class="header-link" href="/upload">Upload</a>
@@ -1446,7 +1438,19 @@ RESULT_PAGE = """<!doctype html>
         gap: 8px;
         margin-top: 30px;
       }
-      .results-actions .button { margin: 0; padding: 14px 22px; }
+      .results-actions .button {
+        margin: 0;
+        padding: 14px 22px;
+        color: #83c69c;
+        background: rgba(61, 138, 96, 0.08);
+        border: 2px solid #83c69c;
+        box-shadow: 3px 3px 0 rgba(131, 198, 156, 0.18);
+        backdrop-filter: blur(4px);
+      }
+      .results-actions .button:hover {
+        background: rgba(61, 138, 96, 0.16);
+        border-color: #a1dab3;
+      }
       @media (max-width: 820px) {
         .results-masthead { margin-top: 12px; }
         .results-workbench { grid-template-columns: 1fr; }
@@ -1474,7 +1478,7 @@ RESULT_PAGE = """<!doctype html>
     <header class="results-masthead">
       <div style="position: relative;">
         <a class="graffiti-home" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-        <span class="graffiti-callout" aria-hidden="true"><span class="graffiti-arrow">↙</span>Click me to go home</span>
+        <span class="graffiti-callout" aria-hidden="true">Click me to go home <span class="graffiti-arrow">↗</span></span>
       </div>
       <nav class="site-nav results-nav" aria-label="Page navigation">
         <a class="header-link" href="/upload">Upload</a>
