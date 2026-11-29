@@ -666,32 +666,165 @@ ABOUT_PAGE = """<!doctype html>
   <head>
     <meta charset="utf-8">
     <title>About Grind Guide</title>
-    <style>""" + STYLE + """</style>
+    <style>""" + STYLE + """
+      body.about-page {
+        max-width: 1120px;
+        padding: 0 clamp(16px, 3vw, 32px) 48px;
+      }
+      .about-masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 18px 4px 28px;
+      }
+      .about-wordmark {
+        color: var(--text);
+        font-size: 1.15rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      .about-wordmark span { color: #83c69c; }
+      .about-nav { display: flex; gap: 8px; }
+      .about-hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 560px;
+        box-sizing: border-box;
+        padding: clamp(28px, 6vw, 64px);
+        background:
+          radial-gradient(circle at 82% 18%, rgba(61, 138, 96, 0.22), transparent 30%),
+          repeating-linear-gradient(165deg, transparent 0 24px, rgba(255, 255, 255, 0.025) 25px, transparent 26px 48px),
+          rgba(10, 11, 10, 0.72);
+        border: 1px solid rgba(242, 241, 235, 0.2);
+        border-radius: 7px 26px 9px 20px;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      }
+      .about-hero::after {
+        position: absolute;
+        right: -70px;
+        bottom: -120px;
+        width: 310px;
+        height: 310px;
+        border: 1px solid rgba(131, 198, 156, 0.16);
+        border-radius: 50%;
+        box-shadow: 0 0 0 36px rgba(131, 198, 156, 0.025), 0 0 0 72px rgba(131, 198, 156, 0.018);
+        content: "";
+      }
+      .about-heading {
+        position: relative;
+        z-index: 1;
+        max-width: 760px;
+        margin: 0 0 10px;
+        font-size: clamp(3.2rem, 7vw, 6.2rem);
+        line-height: 0.92;
+        letter-spacing: -0.06em;
+        text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+      .about-subhead {
+        position: relative;
+        z-index: 1;
+        max-width: 620px;
+        margin: 0 0 38px;
+        color: #83c69c;
+        font-size: 1rem;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .about-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .about-feature {
+        min-height: 250px;
+        box-sizing: border-box;
+        padding: 24px;
+        color: #171916;
+        background: #f2f1eb;
+        border: 2px solid #111310;
+        border-radius: 5px 18px 8px 14px;
+        box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.38);
+      }
+      .about-feature:nth-child(2) { transform: rotate(-1deg); }
+      .about-feature:nth-child(3) { transform: rotate(1deg); }
+      .about-feature-number {
+        display: block;
+        width: 42px;
+        margin-bottom: 20px;
+        padding: 5px 8px;
+        color: white;
+        background: var(--brand);
+        border: 1px solid #111310;
+        border-radius: 3px 8px 4px 7px;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.22);
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+      .about-feature h2 {
+        margin: 0 0 10px;
+        font-size: 1.35rem;
+        line-height: 1.1;
+      }
+      .about-feature p {
+        margin: 0;
+        color: #343632;
+        font-size: 0.98rem;
+      }
+      .about-actions { margin-top: 32px; text-align: center; }
+      .about-actions .button { margin-top: 0; padding: 14px 22px; }
+      @media (max-width: 720px) {
+        .about-masthead { margin-top: 12px; }
+        .about-hero {
+          min-height: 0;
+          padding: 34px 20px;
+        }
+        .about-heading { font-size: clamp(3.2rem, 16vw, 4.8rem); }
+        .about-subhead { line-height: 1.6; }
+        .about-grid { grid-template-columns: 1fr; }
+        .about-feature { min-height: 0; }
+        .about-feature:nth-child(2), .about-feature:nth-child(3) { transform: none; }
+      }
+    </style>
   </head>
-  <body>
-    <header class="header">
-      <nav class="header-nav" aria-label="Page navigation">
+  <body class="about-page">
+    <header class="about-masthead">
+      <a class="about-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+      <nav class="about-nav" aria-label="Page navigation">
         <a class="header-link" href="/">Home</a>
+        <a class="header-link" href="/upload">Upload</a>
       </nav>
-      <div class="brand-lockup">
-        <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
-        <div>
-          <h1>About Grind Guide</h1>
-          <p>Useful answers straight from your docs.</p>
-        </div>
-      </div>
     </header>
-    <main>
-      <section class="card">
-        <h2>What it does</h2>
-        <p>Grind Guide helps skaters or curious individuals find answers in their own documents. Upload one or more files, ask a question, and get a concise response with matching passages to check.</p>
-        <h2>How it works</h2>
-        <p>The app extracts text from your uploaded files, finds relevant chunks, and sends the full text with your question to the configured AI service. Supported formats are .txt, .csv, .md, .pdf, and .docx.</p>
-        <h2>Keep it safe</h2>
-        <p>AI answers can be incomplete or mistaken, so check the source passages. File contents are sent to the configured AI service for processing; upload only public or fictional material.</p>
+    <main class="about-hero">
+      <h1 class="about-heading">About<br>Grind Guide</h1>
+      <p class="about-subhead">Useful answers straight from your docs.</p>
+      <section class="about-grid" aria-label="About Grind Guide">
+        <article class="about-feature">
+          <span class="about-feature-number">01</span>
+          <h2>What it does</h2>
+          <p>Grind Guide helps skaters or curious individuals find answers in their own documents. Upload one or more files, ask a question, and get a concise response with matching passages to check.</p>
+        </article>
+        <article class="about-feature">
+          <span class="about-feature-number">02</span>
+          <h2>How it works</h2>
+          <p>The app extracts text from your uploaded files, finds relevant chunks, and sends the full text with your question to the configured AI service. Supported formats are .txt, .csv, .md, .pdf, and .docx.</p>
+        </article>
+        <article class="about-feature">
+          <span class="about-feature-number">03</span>
+          <h2>Keep it safe</h2>
+          <p>AI answers can be incomplete or mistaken, so check the source passages. File contents are sent to the configured AI service for processing; upload only public or fictional material.</p>
+        </article>
       </section>
+      <div class="about-actions">
+        <a class="button" href="/upload">Upload files and ask a question</a>
+      </div>
     </main>
-    <a class="button" href="/">Back to Grind Guide</a>
     """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
