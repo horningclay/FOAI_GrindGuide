@@ -16,12 +16,23 @@ QUESTION = "How long can I keep a loaner laptop?"   # terminal only. In the web 
 CHUNK_SIZE = 70               # words per chunk. Lab 10: try 40 or 120.
 TOP = 3                       # how many matching chunks are shown on the answer page
 QUERY_STOP_WORDS = {
-    "a", "about", "and", "are", "as", "at", "be", "can", "did", "do", "does",
-    "for", "from", "give", "how", "i", "in", "is", "it", "list", "me", "of",
-    "on", "or", "please", "some", "tell", "the", "to", "what", "when", "where",
-    "which", "who", "why", "with",
+    "a", "about", "above", "after", "again", "against", "all", "am", "an",
+    "and", "any", "are", "as", "at", "be", "because", "been", "before",
+    "being", "below", "between", "both", "but", "by", "can", "could", "did",
+    "do", "does", "doing", "down", "during", "each", "few", "for", "from",
+    "further", "give", "had", "has", "have", "having", "he", "her", "here",
+    "hers", "herself", "him", "himself", "his", "how", "i", "if", "in",
+    "into", "is", "it", "its", "itself", "just", "list", "me", "my",
+    "myself", "of", "off", "on", "once", "or", "our", "ours",
+    "ourselves", "out", "over", "own", "please", "she", "should", "some",
+    "such", "tell", "than", "that", "the", "their", "theirs", "them",
+    "themselves", "then", "there", "these", "they", "this", "those",
+    "through", "to", "too", "under", "until", "up", "very", "was", "we",
+    "were", "what", "when", "where", "which", "while", "who", "whom",
+    "whose", "why", "with", "would", "you", "your", "yours", "yourself",
+    "yourselves",
 }
-SHORT_TRICK_TERMS = {"pop", "tre", "180", "360", "5-0", "50-50"}
+SHORT_QUERY_TERMS = {"no", "not", "nor", "pop", "tre", "180", "360", "5-0", "50-50"}
 
 url = "https://apim-azr-ue2-bgpt-prd-ucin.azure-api.net/openai/deployments/gpt-5.4-ptu/chat/completions?api-version=2024-10-21"
 NO_ANSWER = "The file does not answer this question."   # one fixed sentence, so a script can spot it later
@@ -79,9 +90,9 @@ def score(chunk_text, question):
     chunk_terms = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", chunk_lower))
     points = 0
     for word in set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", question.casefold())):
-        if word in QUERY_STOP_WORDS or (len(word) < 4 and word not in SHORT_TRICK_TERMS):
+        if word in QUERY_STOP_WORDS or (len(word) < 4 and word not in SHORT_QUERY_TERMS):
             continue
-        if word in SHORT_TRICK_TERMS:
+        if word in SHORT_QUERY_TERMS:
             matched = word in chunk_terms
         else:
             variants = {word}
@@ -465,6 +476,21 @@ button, .button {
   font-size: 1.25rem;
   line-height: 0.8;
 }
+.green-outline-action {
+  color: #83c69c;
+  background: rgba(61, 138, 96, 0.08);
+  border: 2px solid #83c69c;
+  box-shadow: 3px 3px 0 rgba(131, 198, 156, 0.18);
+  backdrop-filter: blur(4px);
+}
+.green-outline-action:hover {
+  background: rgba(61, 138, 96, 0.16);
+  border-color: #a1dab3;
+}
+.green-outline-action:focus-visible {
+  outline: 2px solid #a1dab3;
+  outline-offset: 3px;
+}
 @media (max-width: 520px) {
   .graffiti-callout {
     left: -14px;
@@ -508,14 +534,15 @@ BUTTON_SOUND_SCRIPT = """<script>
 
     const control = target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']");
     const fileInput = document.querySelector("#file");
-    const isMainAction =
+    const isPrimaryAction = control.matches(".landing-cta, .results-actions .button");
+    const isFileSearch =
       control.matches(".upload-submit") &&
       fileInput &&
       fileInput.files &&
       fileInput.files.length > 0;
     let sound = subtleSound;
 
-    if (isMainAction) {
+    if (isPrimaryAction || isFileSearch) {
       sound = actionSounds[nextActionSound];
       nextActionSound = (nextActionSound + 1) % actionSounds.length;
       sound.volume = 0.3;
@@ -692,7 +719,7 @@ INDEX_PAGE = """<!doctype html>
         <p class="landing-kicker">The place for all your learning needs.</p>
         <h1 class="landing-title">Grind<br>Guide</h1>
         <p>Input manuals, glossaries, or any other file. Get practical answers found in your own files, with passages you can check.</p>
-        <a class="button landing-cta" href="/upload">Upload files and ask a question</a>
+        <a class="button landing-cta green-outline-action" href="/upload">Upload files and ask a question</a>
       </section>
       <div class="landing-emblem">
         <div class="landing-logo-frame">
@@ -911,7 +938,6 @@ UPLOAD_PAGE = """<!doctype html>
         box-sizing: border-box;
         margin: 0;
         padding: 15px 20px;
-        border: 1px solid #111310;
         cursor: pointer;
         text-transform: uppercase;
         letter-spacing: 0.08em;
@@ -1006,7 +1032,7 @@ UPLOAD_PAGE = """<!doctype html>
           </label>
           <label for="prompt">Your question <span>What are you trying to learn?</span></label>
           <textarea id="prompt" name="prompt" rows="3">What is an ollie?</textarea>
-          <button class="upload-submit" type="submit">Find the useful bits</button>
+          <button class="upload-submit green-outline-action" type="submit">Find the useful bits</button>
         </form>
       </section>
     </main>
@@ -1456,6 +1482,7 @@ RESULT_PAGE = """<!doctype html>
         list-style: none;
       }
       .score-help summary::-webkit-details-marker { display: none; }
+      .score-help summary::marker { content: ""; }
       .score-help summary::after {
         position: absolute;
         top: 50%;
@@ -1465,7 +1492,7 @@ RESULT_PAGE = """<!doctype html>
         line-height: 1;
         transform: translateY(-50%);
       }
-      .score-help[open] summary::after { content: "\2212"; }
+      .score-help[open] summary::after { content: "-"; }
       .score-help summary:focus-visible {
         outline: 2px solid #a1dab3;
         outline-offset: -4px;
@@ -1499,19 +1526,7 @@ RESULT_PAGE = """<!doctype html>
         gap: 8px;
         margin-top: 30px;
       }
-      .results-actions .button {
-        margin: 0;
-        padding: 14px 22px;
-        color: #83c69c;
-        background: rgba(61, 138, 96, 0.08);
-        border: 2px solid #83c69c;
-        box-shadow: 3px 3px 0 rgba(131, 198, 156, 0.18);
-        backdrop-filter: blur(4px);
-      }
-      .results-actions .button:hover {
-        background: rgba(61, 138, 96, 0.16);
-        border-color: #a1dab3;
-      }
+      .results-actions .button { margin: 0; padding: 14px 22px; }
       @media (max-width: 820px) {
         .results-masthead { margin-top: 12px; }
         .results-workbench { grid-template-columns: 1fr; }
@@ -1594,7 +1609,7 @@ RESULT_PAGE = """<!doctype html>
           <h3>How the score is made</h3>
           <ol>
             <li>Each file is converted to text, then split into consecutive blocks of up to 70 words. These blocks are called chunks; they do not overlap.</li>
-            <li>The question is split into words. Common connector words such as “the”, “how”, and “is” are ignored. Very short words are also ignored, except for recognized skate trick terms such as “pop”, “tre”, “180”, “360”, “5-0”, and “50-50”.</li>
+            <li>The question is split into words. Common function words—articles, pronouns, helper verbs, and prepositions such as “the”, “how”, “is”, “between”, and “during”—are ignored so they do not crowd out the topic words. Very short words are also ignored, except for common negations (“no”, “not”, “nor”) and recognized skate trick terms such as “pop”, “tre”, “180”, “360”, “5-0”, and “50-50”.</li>
             <li>For each chunk, the app counts how many distinct remaining question terms it can match. A term can add at most one point to a chunk, even if it appears several times. Some simple singular/plural forms are matched too.</li>
             <li>Chunks are ranked by that count. The three highest-ranked chunks across all uploaded files are shown here. Equal scores can remain tied; the score is a keyword-match count, not a percentage, confidence rating, or judgment of answer quality.</li>
           </ol>
@@ -1603,7 +1618,7 @@ RESULT_PAGE = """<!doctype html>
           <h3>If the answer or passages are not useful</h3>
           <ul>
             <li><strong>Ask a focused question.</strong> Include the key subject and terms likely to appear in the documents. Try an exact phrase or a specific synonym from the source; keyword matching does not understand meaning or all synonyms.</li>
-            <li><strong>Check the files themselves.</strong> Make sure the relevant material is in an uploaded .txt, .csv, .md, .pdf, or .docx file. Scanned PDFs, unusual formatting, tables, or image-only pages may not extract into searchable text properly.</li>
+            <li><strong>Check the files themselves.</strong>Scanned PDFs, unusual formatting, tables, or image-only pages may not extract into searchable text properly.</li>
             <li><strong>Read the evidence cards.</strong> They show the highest keyword matches, not necessarily every relevant passage. The fixed 70-word chunks do not overlap, so context near a chunk boundary may be split between cards.</li>
             <li><strong>Try fewer or more targeted files.</strong> Clear, text-based source material makes it easier to assess whether the answer is grounded in the right information.</li>
             <li><strong>Verify important details in the original file.</strong> AI answers can miss context or be mistaken, even when matching passages are shown.</li>
@@ -1612,7 +1627,7 @@ RESULT_PAGE = """<!doctype html>
       </details>
 
       <div class="results-actions">
-        <a class="button" href="/upload">Ask another question</a>
+        <a class="button green-outline-action" href="/upload">Ask another question</a>
       </div>
     </main>
     """ + BUTTON_SOUND_SCRIPT + """
