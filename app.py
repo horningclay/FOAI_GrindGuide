@@ -609,30 +609,295 @@ UPLOAD_PAGE = """<!doctype html>
   <head>
     <meta charset="utf-8">
     <title>Grind Guide | Upload &amp; Ask</title>
-    <style>""" + STYLE + """</style>
+    <style>""" + STYLE + """
+      body.upload-page {
+        max-width: 1120px;
+        padding: 0 clamp(16px, 3vw, 32px) 48px;
+      }
+      .upload-masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 18px 4px 28px;
+      }
+      .upload-wordmark {
+        color: var(--text);
+        font-size: 1.15rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+      .upload-wordmark span { color: #83c69c; }
+      .upload-nav { display: flex; gap: 8px; }
+      .upload-workbench {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(210px, 0.7fr) minmax(400px, 1.3fr);
+        min-height: 610px;
+        box-sizing: border-box;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 18% 82%, rgba(61, 138, 96, 0.16), transparent 24%),
+          repeating-linear-gradient(165deg, transparent 0 24px, rgba(255, 255, 255, 0.025) 25px, transparent 26px 48px),
+          rgba(10, 11, 10, 0.72);
+        border: 1px solid rgba(242, 241, 235, 0.2);
+        border-radius: 7px 26px 9px 20px;
+        box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      }
+      .upload-intro {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: clamp(28px, 5vw, 52px) clamp(24px, 4vw, 44px);
+        border-right: 1px solid rgba(242, 241, 235, 0.14);
+      }
+      .upload-kicker {
+        margin: 0 0 14px;
+        color: #83c69c;
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .upload-title {
+        margin: 0;
+        font-size: clamp(3.2rem, 6.2vw, 5.7rem);
+        line-height: 0.86;
+        letter-spacing: -0.07em;
+        text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      }
+      .upload-title span { color: #83c69c; }
+      .upload-steps {
+        display: grid;
+        gap: 12px;
+        margin: 32px 0 0;
+      }
+      .upload-step {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        align-items: center;
+        gap: 10px;
+        color: #d8d7cf;
+        font-size: 0.88rem;
+        font-weight: 800;
+      }
+      .upload-step-number {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        color: #171916;
+        background: #f2f1eb;
+        border: 1px solid #111310;
+        border-radius: 50%;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.32);
+      }
+      .upload-step:last-child .upload-step-number {
+        color: white;
+        background: var(--brand);
+      }
+      .upload-form-panel {
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        padding: clamp(24px, 5vw, 54px);
+      }
+      #ask-form.upload-form {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: clamp(22px, 4vw, 38px);
+        color: #171916;
+        background: #f2f1eb;
+        border: 2px solid #111310;
+        border-radius: 5px 22px 8px 16px;
+        box-shadow: 7px 8px 0 rgba(0, 0, 0, 0.38);
+      }
+      .upload-form label {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 0 0 8px;
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .upload-form label span {
+        color: #65685f;
+        font-size: 0.68rem;
+        letter-spacing: 0.06em;
+        text-transform: none;
+      }
+      .file-drop {
+        position: relative;
+        display: grid;
+        min-height: 146px;
+        place-items: center;
+        box-sizing: border-box;
+        margin-bottom: 24px;
+        padding: 18px;
+        overflow: hidden;
+        background:
+          repeating-linear-gradient(135deg, rgba(61, 138, 96, 0.05) 0 10px, transparent 10px 20px),
+          #e5e7df;
+        border: 2px dashed #3d4a40;
+        border-radius: 4px 16px 6px 12px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .file-drop:hover { background-color: #dde3d8; }
+      .file-drop:focus-within {
+        outline: 3px solid rgba(61, 138, 96, 0.38);
+        outline-offset: 3px;
+      }
+      .file-drop input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      .file-drop-mark {
+        display: grid;
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 10px;
+        place-items: center;
+        color: white;
+        background: var(--brand);
+        border: 2px solid #111310;
+        border-radius: 50%;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.22);
+        font-size: 1.7rem;
+        font-weight: 900;
+        line-height: 1;
+      }
+      .file-drop strong { display: block; font-size: 1rem; }
+      .file-drop small {
+        display: block;
+        margin-top: 4px;
+        color: #65685f;
+      }
+      .upload-form textarea {
+        min-height: 112px;
+        box-sizing: border-box;
+        resize: vertical;
+        margin: 0 0 18px;
+        padding: 14px;
+        color: #171916;
+        background: white;
+        border: 1px solid #777c72;
+        border-radius: 4px 12px 5px 10px;
+        outline: none;
+      }
+      .upload-form textarea:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(61, 138, 96, 0.18);
+      }
+      .upload-submit {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 15px 20px;
+        border: 1px solid #111310;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .upload-submit:disabled { cursor: wait; opacity: 0.72; }
+      .upload-note {
+        max-width: 820px;
+        margin: 22px auto 0;
+        text-align: center;
+      }
+      .upload-loading {
+        background:
+          radial-gradient(circle at 50% 45%, rgba(61, 138, 96, 0.22), transparent 32%),
+          rgba(10, 11, 10, 0.94);
+      }
+      .upload-loading .loading-card {
+        position: relative;
+        border: 2px solid #111310;
+        border-radius: 5px 22px 8px 16px;
+      }
+      .upload-loading .loading-card::before {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        height: 4px;
+        background: repeating-linear-gradient(90deg, var(--brand) 0 18px, transparent 18px 26px);
+        content: "";
+      }
+      @media (max-width: 820px) {
+        .upload-masthead { margin-top: 12px; }
+        .upload-workbench {
+          grid-template-columns: 1fr;
+        }
+        .upload-intro {
+          min-height: 250px;
+          border-right: 0;
+          border-bottom: 1px solid rgba(242, 241, 235, 0.14);
+        }
+        .upload-title { font-size: clamp(3.4rem, 14vw, 5.2rem); }
+        .upload-steps {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .upload-step {
+          grid-template-columns: 34px 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .upload-nav .header-link:last-child { display: none; }
+        .upload-intro { min-height: 220px; }
+        .upload-steps { gap: 6px; }
+        .upload-step {
+          grid-template-columns: 1fr;
+          justify-items: start;
+          font-size: 0.75rem;
+        }
+        .upload-form-panel { padding: 16px; }
+      }
+    </style>
   </head>
-  <body>
-    <header class="header">
-      <nav class="header-nav" aria-label="Page navigation">
+  <body class="upload-page">
+    <header class="upload-masthead">
+      <a class="upload-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+      <nav class="upload-nav" aria-label="Page navigation">
         <a class="header-link" href="/">Home</a>
         <a class="header-link" href="/about">About</a>
       </nav>
-      <div class="brand-lockup">
-        <img class="brand-mark" src="/Skating.png" alt="Grind Guide mark">
-        <div>
-          <h1>Grind Guide</h1>
-          <p>Learn the art of skateboarding through this guide. Learn about techniques, tricks, and your gear.</p>
-        </div>
-      </div>
     </header>
-    <form id="ask-form" class="card" action="/ask" method="post" enctype="multipart/form-data">
-      <label for="file">Your files: one or more (.txt, .csv, .md, .pdf, .docx)</label>
-      <input type="file" id="file" name="file" accept=".txt,.csv,.md,.pdf,.docx" multiple>
-      <label for="prompt">Your question</label>
-      <textarea id="prompt" name="prompt" rows="3">What is an ollie?</textarea>
-      <button type="submit">Find the useful bits</button>
-    </form>
-    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden>
+    <main class="upload-workbench">
+      <section class="upload-intro" aria-labelledby="upload-heading">
+        <div>
+          <p class="upload-kicker">Main line / Start here</p>
+          <h1 class="upload-title" id="upload-heading">Drop.<br><span>Ask.</span><br>Roll.</h1>
+        </div>
+        <div class="upload-steps" aria-label="How it works">
+          <div class="upload-step"><span class="upload-step-number">1</span><span>Load your files</span></div>
+          <div class="upload-step"><span class="upload-step-number">2</span><span>Call your question</span></div>
+          <div class="upload-step"><span class="upload-step-number">3</span><span>Check the spots</span></div>
+        </div>
+      </section>
+      <section class="upload-form-panel">
+        <form id="ask-form" class="upload-form" action="/ask" method="post" enctype="multipart/form-data">
+          <label for="file">Your files <span>.txt, .csv, .md, .pdf, .docx</span></label>
+          <label class="file-drop" for="file">
+            <input type="file" id="file" name="file" accept=".txt,.csv,.md,.pdf,.docx" multiple>
+            <span>
+              <span class="file-drop-mark" aria-hidden="true">+</span>
+              <strong id="file-drop-title">Choose your files</strong>
+              <small id="file-drop-detail">or drop one or more onto this board</small>
+            </span>
+          </label>
+          <label for="prompt">Your question <span>Ask it straight</span></label>
+          <textarea id="prompt" name="prompt" rows="3">What is an ollie?</textarea>
+          <button class="upload-submit" type="submit">Find the useful bits</button>
+        </form>
+      </section>
+    </main>
+    <div id="loading-overlay" class="loading-overlay upload-loading" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden>
       <div class="loading-card">
         <div class="loading-logo" aria-hidden="true">
           <img class="loading-logo-base" src="/Skating.png" alt="">
@@ -642,9 +907,47 @@ UPLOAD_PAGE = """<!doctype html>
         <p>Grind Guide is finding useful passages and building your answer. Keep this page open.</p>
       </div>
     </div>
+    <p class="note upload-note">Built for skaters and anyone curious. The three closest passages appear with every answer so you can check the source.</p>
     <script>
       const askForm = document.getElementById("ask-form");
       const loadingOverlay = document.getElementById("loading-overlay");
+      const fileInput = document.getElementById("file");
+      const fileDropTitle = document.getElementById("file-drop-title");
+      const fileDropDetail = document.getElementById("file-drop-detail");
+      const fileDrop = document.querySelector(".file-drop");
+
+      fileInput.addEventListener("change", () => {
+        const files = fileInput.files;
+        if (!files.length) {
+          fileDropTitle.textContent = "Choose your files";
+          fileDropDetail.textContent = "or drop one or more onto this board";
+        } else if (files.length === 1) {
+          fileDropTitle.textContent = files[0].name;
+          fileDropDetail.textContent = "1 file loaded";
+        } else {
+          fileDropTitle.textContent = files.length + " files ready";
+          fileDropDetail.textContent = "Your session is locked in";
+        }
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        fileDrop.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          fileDrop.style.backgroundColor = "#d4e1d5";
+        });
+      });
+      ["dragleave", "drop"].forEach((eventName) => {
+        fileDrop.addEventListener(eventName, () => {
+          fileDrop.style.backgroundColor = "";
+        });
+      });
+      fileDrop.addEventListener("drop", (event) => {
+        event.preventDefault();
+        if (!event.dataTransfer.files.length) return;
+        fileInput.files = event.dataTransfer.files;
+        fileInput.dispatchEvent(new Event("change"));
+      });
+
       askForm.addEventListener("submit", () => {
         const prompt = askForm.elements.namedItem("prompt").value.trim();
         const files = askForm.elements.namedItem("file").files;
@@ -656,7 +959,6 @@ UPLOAD_PAGE = """<!doctype html>
         askForm.querySelector('button[type="submit"]').disabled = true;
       });
     </script>
-    <p class="note">Built for skaters and anyone curious. The three closest chunks appear beneath each answer so you can check the source.</p>
     """ + BUTTON_SOUND_SCRIPT + """
   </body>
 </html>"""
