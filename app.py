@@ -1438,6 +1438,61 @@ RESULT_PAGE = """<!doctype html>
         font-size: 0.92rem;
         line-height: 1.55;
       }
+      .score-help {
+        margin-top: 28px;
+        color: var(--text);
+        background: rgba(10, 11, 10, 0.58);
+        border: 1px solid rgba(131, 198, 156, 0.48);
+        border-radius: 5px 18px 8px 14px;
+        box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.24);
+      }
+      .score-help summary {
+        position: relative;
+        padding: 18px 52px 18px 22px;
+        color: #a1dab3;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        list-style: none;
+      }
+      .score-help summary::-webkit-details-marker { display: none; }
+      .score-help summary::after {
+        position: absolute;
+        top: 50%;
+        right: 20px;
+        content: "+";
+        font-size: 1.5rem;
+        line-height: 1;
+        transform: translateY(-50%);
+      }
+      .score-help[open] summary::after { content: "\2212"; }
+      .score-help summary:focus-visible {
+        outline: 2px solid #a1dab3;
+        outline-offset: -4px;
+        border-radius: inherit;
+      }
+      .score-help-content {
+        padding: 0 22px 22px;
+        border-top: 1px solid rgba(131, 198, 156, 0.24);
+      }
+      .score-help-content h3 {
+        margin: 20px 0 6px;
+        color: #a1dab3;
+        font-size: 1rem;
+      }
+      .score-help-content p,
+      .score-help-content li {
+        color: #d8d7cf;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+      .score-help-content p { margin: 6px 0; }
+      .score-help-content ul,
+      .score-help-content ol {
+        margin: 8px 0 0;
+        padding-left: 22px;
+      }
+      .score-help-content strong { color: var(--text); }
       .results-actions {
         display: flex;
         justify-content: center;
@@ -1532,6 +1587,29 @@ RESULT_PAGE = """<!doctype html>
           {% endfor %}
         </div>
       </section>
+
+      <details class="score-help">
+        <summary>How chunk scores work &mdash; and what to try if you can&rsquo;t find an answer</summary>
+        <div class="score-help-content">
+          <h3>How the score is made</h3>
+          <ol>
+            <li>Each file is converted to text, then split into consecutive blocks of up to 70 words. These blocks are called chunks; they do not overlap.</li>
+            <li>The question is split into words. Common connector words such as “the”, “how”, and “is” are ignored. Very short words are also ignored, except for recognized skate trick terms such as “pop”, “tre”, “180”, “360”, “5-0”, and “50-50”.</li>
+            <li>For each chunk, the app counts how many distinct remaining question terms it can match. A term can add at most one point to a chunk, even if it appears several times. Some simple singular/plural forms are matched too.</li>
+            <li>Chunks are ranked by that count. The three highest-ranked chunks across all uploaded files are shown here. Equal scores can remain tied; the score is a keyword-match count, not a percentage, confidence rating, or judgment of answer quality.</li>
+          </ol>
+          <h3>Important: scores do not limit what the AI reads</h3>
+          <p>Chunk ranking is used to find and show passages that may help you verify an answer. The AI request receives the full extracted text of every uploaded file along with your question, not just the three displayed chunks. A low score therefore does not prove that the files contain no answer, and a high score does not guarantee that a passage answers it.</p>
+          <h3>If the answer or passages are not useful</h3>
+          <ul>
+            <li><strong>Ask a focused question.</strong> Include the key subject and terms likely to appear in the documents. Try an exact phrase or a specific synonym from the source; keyword matching does not understand meaning or all synonyms.</li>
+            <li><strong>Check the files themselves.</strong> Make sure the relevant material is in an uploaded .txt, .csv, .md, .pdf, or .docx file. Scanned PDFs, unusual formatting, tables, or image-only pages may not extract into searchable text properly.</li>
+            <li><strong>Read the evidence cards.</strong> They show the highest keyword matches, not necessarily every relevant passage. The fixed 70-word chunks do not overlap, so context near a chunk boundary may be split between cards.</li>
+            <li><strong>Try fewer or more targeted files.</strong> Clear, text-based source material makes it easier to assess whether the answer is grounded in the right information.</li>
+            <li><strong>Verify important details in the original file.</strong> AI answers can miss context or be mistaken, even when matching passages are shown.</li>
+          </ul>
+        </div>
+      </details>
 
       <div class="results-actions">
         <a class="button" href="/upload">Ask another question</a>
