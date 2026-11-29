@@ -404,6 +404,94 @@ button, .button {
 
 /* Small notes */
 .note { color: var(--muted); font-size: 14px; }
+
+/* Consistent site navigation */
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.graffiti-home {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 58px;
+  box-sizing: border-box;
+  padding: 10px 18px 10px 22px;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+  isolation: isolate;
+}
+.graffiti-home span { color: #83c69c; }
+.graffiti-home::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px -2px 2px -6px;
+  border: 3px solid #83c69c;
+  border-right-width: 1px;
+  border-left-width: 5px;
+  border-radius: 46% 54% 43% 57% / 54% 43% 57% 46%;
+  box-shadow: 3px 3px 0 rgba(61, 138, 96, 0.32);
+  content: "";
+  transform: rotate(-3deg);
+}
+.graffiti-home::after {
+  position: absolute;
+  z-index: -2;
+  inset: 8px -8px -4px 2px;
+  border: 1px dashed rgba(242, 241, 235, 0.72);
+  border-radius: 58% 42% 54% 46% / 44% 58% 42% 56%;
+  content: "";
+  transform: rotate(4deg);
+}
+.graffiti-callout {
+  position: absolute;
+  z-index: 5;
+  left: -8px;
+  top: -24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #83c69c;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.graffiti-arrow {
+  display: inline-block;
+  font-size: 1.25rem;
+  line-height: 0.8;
+  transform: rotate(28deg);
+}
+@media (max-width: 520px) {
+  .graffiti-callout {
+    left: 4px;
+    top: -20px;
+    max-width: 150px;
+    white-space: normal;
+  }
+  .graffiti-home {
+    min-height: 52px;
+    padding-left: 14px;
+    padding-right: 12px;
+    font-size: 0.92rem;
+  }
+  .site-nav {
+    gap: 5px;
+  }
+  .site-nav .header-link {
+    padding: 5px 8px;
+  }
+}
 """
 
 BUTTON_SOUND_SCRIPT = """<script>
@@ -426,7 +514,12 @@ BUTTON_SOUND_SCRIPT = """<script>
     if (!(target instanceof Element) || !target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']")) return;
 
     const control = target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']");
-    const isMainAction = control.matches(".landing-cta, .about-actions .button, .upload-submit, .results-actions .button");
+    const fileInput = document.querySelector("#file");
+    const isMainAction =
+      control.matches(".upload-submit") &&
+      fileInput &&
+      fileInput.files &&
+      fileInput.files.length > 0;
     let sound = subtleSound;
 
     if (isMainAction) {
@@ -596,7 +689,8 @@ INDEX_PAGE = """<!doctype html>
   <body class="landing-page">
     <header class="landing-masthead">
       <a class="landing-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-      <nav aria-label="Page navigation">
+      <nav class="site-nav" aria-label="Page navigation">
+        <a class="header-link" href="/upload">Upload</a>
         <a class="header-link" href="/about">About</a>
       </nav>
     </header>
@@ -867,7 +961,6 @@ UPLOAD_PAGE = """<!doctype html>
         }
       }
       @media (max-width: 520px) {
-        .upload-nav .header-link:last-child { display: none; }
         .upload-intro { min-height: 220px; }
         .upload-steps { gap: 6px; }
         .upload-step {
@@ -881,9 +974,12 @@ UPLOAD_PAGE = """<!doctype html>
   </head>
   <body class="upload-page">
     <header class="upload-masthead">
-      <a class="upload-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-      <nav class="upload-nav" aria-label="Page navigation">
-        <a class="header-link" href="/">Home</a>
+      <div style="position: relative;">
+        <a class="graffiti-home" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+        <span class="graffiti-callout" aria-hidden="true"><span class="graffiti-arrow">↙</span>Click me to go home</span>
+      </div>
+      <nav class="site-nav upload-nav" aria-label="Page navigation">
+        <a class="header-link" href="/upload">Upload</a>
         <a class="header-link" href="/about">About</a>
       </nav>
     </header>
@@ -1116,10 +1212,13 @@ ABOUT_PAGE = """<!doctype html>
   </head>
   <body class="about-page">
     <header class="about-masthead">
-      <a class="about-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-      <nav class="about-nav" aria-label="Page navigation">
-        <a class="header-link" href="/">Home</a>
+      <div style="position: relative;">
+        <a class="graffiti-home" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+        <span class="graffiti-callout" aria-hidden="true"><span class="graffiti-arrow">↙</span>Click me to go home</span>
+      </div>
+      <nav class="site-nav about-nav" aria-label="Page navigation">
         <a class="header-link" href="/upload">Upload</a>
+        <a class="header-link" href="/about">About</a>
       </nav>
     </header>
     <main class="about-hero">
@@ -1362,7 +1461,6 @@ RESULT_PAGE = """<!doctype html>
         .evidence-card:nth-child(2), .evidence-card:nth-child(3) { transform: none; }
       }
       @media (max-width: 520px) {
-        .results-nav .header-link:last-child { display: none; }
         .evidence-heading {
           align-items: start;
           flex-direction: column;
@@ -1374,9 +1472,12 @@ RESULT_PAGE = """<!doctype html>
   </head>
   <body class="results-page">
     <header class="results-masthead">
-      <a class="results-wordmark" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
-      <nav class="results-nav" aria-label="Page navigation">
-        <a class="header-link" href="/">Home</a>
+      <div style="position: relative;">
+        <a class="graffiti-home" href="/" aria-label="Grind Guide home"><span>Grind</span> Guide</a>
+        <span class="graffiti-callout" aria-hidden="true"><span class="graffiti-arrow">↙</span>Click me to go home</span>
+      </div>
+      <nav class="site-nav results-nav" aria-label="Page navigation">
+        <a class="header-link" href="/upload">Upload</a>
         <a class="header-link" href="/about">About</a>
       </nav>
     </header>
