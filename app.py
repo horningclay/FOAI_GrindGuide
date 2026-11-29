@@ -445,8 +445,8 @@ button, .button {
 .graffiti-callout {
   position: absolute;
   z-index: 5;
-  left: -38px;
-  top: 56px;
+  left: -48px;
+  top: 64px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -467,8 +467,8 @@ button, .button {
 }
 @media (max-width: 520px) {
   .graffiti-callout {
-    left: -8px;
-    top: 52px;
+    left: -14px;
+    top: 60px;
     max-width: 150px;
     white-space: normal;
   }
@@ -736,6 +736,12 @@ UPLOAD_PAGE = """<!doctype html>
       }
       .upload-wordmark span { color: #83c69c; }
       .upload-nav { display: flex; gap: 8px; }
+      .upload-nav .header-link {
+        min-width: 150px;
+        box-sizing: border-box;
+        padding: 9px 22px;
+        text-align: center;
+      }
       .upload-workbench {
         position: relative;
         display: grid;
