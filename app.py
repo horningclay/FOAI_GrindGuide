@@ -534,7 +534,7 @@ BUTTON_SOUND_SCRIPT = """<script>
 
     const control = target.closest("button, .button, .header-link, input[type='button'], input[type='submit'], input[type='reset'], input[type='file'], [role='button']");
     const fileInput = document.querySelector("#file");
-    const isPrimaryAction = control.matches(".landing-cta, .results-actions .button");
+    const isPrimaryAction = control.matches(".landing-cta, .about-actions .button, .results-actions .button");
     const isFileSearch =
       control.matches(".upload-submit") &&
       fileInput &&
@@ -1266,7 +1266,7 @@ ABOUT_PAGE = """<!doctype html>
         </article>
       </section>
       <div class="about-actions">
-        <a class="button" href="/upload">Upload files and ask a question</a>
+        <a class="button green-outline-action" href="/upload">Upload files and ask a question</a>
       </div>
     </main>
     """ + BUTTON_SOUND_SCRIPT + """
@@ -1565,7 +1565,6 @@ RESULT_PAGE = """<!doctype html>
       <section class="results-workbench" aria-label="Answer results">
         <aside class="results-sidebar">
           <div>
-            <p class="results-kicker">Session Report</p>
             <h1 class="results-title">Land<br>the answer.</h1>
           </div>
           <div class="results-meta">
